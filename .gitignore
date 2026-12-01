@@ -1,3 +1,5 @@
 .env
 *.pem
 .aws/
+# 과제 보고서(학번 포함)는 저장소·S3에 올리지 않음
+Claude outputs/

@@ -117,7 +117,7 @@
 
   $("#gb-mode").textContent = api.isRemote
     ? ""
-    : "※ 미리보기 모드: 작성한 글은 이 브라우저에만 저장됩니다. (AppSync·DynamoDB 연결 예정)";
+    : "※ 미리보기 모드: 작성한 글은 이 브라우저에만 저장됩니다. (js/api.js에 AppSync 주소·키를 넣으면 연결됩니다)";
 
   const RULES = {
     name: (v) => (!v.trim() ? "이름을 입력해 주세요." : v.trim().length > 20 ? "이름은 20자 이내로 입력해 주세요." : ""),
@@ -147,10 +147,15 @@
   );
   msgInput.addEventListener("input", () => (counter.textContent = msgInput.value.length + " / 200"));
 
+  // 서버(AppSync)는 UTC로 저장하므로, 방문자 위치와 관계없이 한국 시간(KST)으로 표시합니다.
+  const KST = new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  });
   function formatDate(iso) {
-    const d = new Date(iso);
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const p = {};
+    KST.formatToParts(new Date(iso)).forEach((x) => (p[x.type] = x.value));
+    return `${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}`;
   }
 
   function renderEntry(item, isNew) {
